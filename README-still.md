@@ -22,7 +22,7 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/profile/still/morning/shelf.svg"><img src="./assets/profile/still/night/shelf.svg" width="760" alt="Tech stack &amp; tools. Programming Languages · JavaScript · TypeScript · Python · Dart · Kotlin · PHP · HTML5 · CSS3 · Frameworks &amp; Libraries · React.js · Next.js · Flutter · Tailwind CSS · Bootstrap · Framer Motion · Backend, Cloud &amp; Servers · Node.js · MySQL · PostgreSQL · Firebase · Supabase · XAMPP · AI &amp; Developer Tools · Git · GitHub · VS Code · Vite · Obsidian · Antigravity · Claude · OpenAI · UI/UX &amp; Design Tools · Figma · Canva · Photoshop · Systems &amp; Networking · System Diagnostics · Hardware Troubleshooting · Software Troubleshooting · OS Deployment · Network Connectivity Troubleshooting · Preventive Maintenance"></picture></p>
 
-<p align="center"><a href="https://github.com/tsugumii21?tab=repositories"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/profile/still/morning/station.svg"><img src="./assets/profile/still/night/station.svg" width="760" alt="GitHub statistics. Stars · 0 / Commits last year · 914 / Pull requests · 30 / Issues · 4 / Repositories contributed to last year · 1. Dart 45.81% · JavaScript 20.25% · TypeScript 13.85% · CSS 8.34% · HTML 7.16% · C# 4.6%"></picture></a></p>
+<p align="center"><a href="https://github.com/tsugumii21?tab=repositories"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/profile/still/morning/station.svg"><img src="./assets/profile/still/night/station.svg" width="760" alt="GitHub statistics. Stars · 0 / Commits last year · 915 / Pull requests · 30 / Issues · 4 / Repositories contributed to last year · 1. Dart 45.81% · JavaScript 20.25% · TypeScript 13.85% · CSS 8.34% · HTML 7.16% · C# 4.6%"></picture></a></p>
 
 <p align="center"><a href="mailto:allendelvalle016@gmail.com"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/profile/still/morning/closing.svg"><img src="./assets/profile/still/night/closing.svg" width="760" alt="Get in touch with Allen at allendelvalle016@gmail.com"></picture></a></p>
 
@@ -107,7 +107,7 @@ React (Web) · React Native (Mobile) · Supabase · Leaflet · AI Chatbot
 
 ### GitHub statistics
 
-Stars · 0 / Commits last year · 914 / Pull requests · 30 / Issues · 4 / Repositories contributed to last year · 1
+Stars · 0 / Commits last year · 915 / Pull requests · 30 / Issues · 4 / Repositories contributed to last year · 1
 
 Dart 45.81% · JavaScript 20.25% · TypeScript 13.85% · CSS 8.34% · HTML 7.16% · C# 4.6%
 
