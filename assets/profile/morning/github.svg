@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 119" role="img" aria-label="GitHub">
-<rect width="152" height="119" fill="#fff3d9"/>
-<path transform="translate(55 21) scale(1.4)" d="M4 5H26V25H4ZM12 11L8 15L12 19M18 11L22 15L18 19" fill="none" stroke="#903c20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="76" y="91" font-family='Arial, Helvetica, sans-serif' font-size="25" fill="#19253a" font-weight="600" text-anchor="middle">GitHub</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 62" role="img" aria-label="GitHub">
+<rect width="152" height="62" rx="16" fill="#fff3d9"/>
+<path transform="translate(11 19) scale(0.82)" d="M4 5H26V25H4ZM12 11L8 15L12 19M18 11L22 15L18 19" fill="none" stroke="#903c20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="91" y="39" font-family='Arial, Helvetica, sans-serif' font-size="21" fill="#19253a" font-weight="600" text-anchor="middle">GitHub</text>
 </svg>

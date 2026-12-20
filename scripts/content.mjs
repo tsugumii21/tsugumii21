@@ -7,9 +7,16 @@ export const links = {
 }
 
 export const bio = [
-  "I build mobile and web apps for shops, markets",
-  "and students. My work includes offline checkout,",
-  "indoor maps and AI tools for studying."
+  "I’m Allen, an IT student at Bicol University Polangui.",
+  "I build tools for local shops, markets and students,",
+  "from offline checkouts to grade calculators."
+]
+
+export const capabilities = [
+  ["Mobile apps", "Flutter and React Native"],
+  ["Web apps", "Responsive sites and dashboards"],
+  ["AI tools", "Study assistants and document readers"],
+  ["Business systems", "Offline sales, maps and reporting"]
 ]
 
 export const awards = [
@@ -36,8 +43,9 @@ export const awards = [
 export const projects = [
   {
     "name": "sukli",
+    "summary": ["Take orders and print receipts", "offline. Sales sync automatically", "when the connection returns."],
     "title": "Sukli POS",
-    "tech": "Flutter · Dart · Riverpod · Isar Community · Supabase",
+    "tech": "Flutter · Riverpod · Isar · Supabase",
     "full": "Flutter 3.x · Dart 3 · Flutter Riverpod · GoRouter · Isar Community · Supabase PostgreSQL · Supabase Auth · ESC/POS Bluetooth printing",
     "label": "Visit portfolio",
     "url": "https://allendelvalle.vercel.app/",
@@ -49,6 +57,7 @@ export const projects = [
   },
   {
     "name": "bu-gwa",
+    "summary": ["Import grades, try out future", "results and check eligibility for", "scholarships and honors."],
     "title": "BU GWA Calculator & Evaluator",
     "tech": "React · TypeScript · Zustand · Gemini API",
     "full": "React 19 · TypeScript · Vite · Zustand · Web Storage · Google Gemini API · Cloudflare Workers · PDF.js · pdf-lib · Tesseract.js · ONNX Runtime Web",
@@ -62,6 +71,7 @@ export const projects = [
   },
   {
     "name": "merkadogo",
+    "summary": ["Find a stall in Ligao City Public", "Market and follow the route", "through the aisles."],
     "title": "MerkadoGo",
     "tech": "Flutter · Riverpod · Firebase · Gemini API",
     "full": "Flutter · Dart 3 · Flutter Riverpod · GoRouter · Firebase Authentication · Cloud Firestore · Firebase Hosting · Google Gemini API · Cloudinary · SVG Maps & A* Pathfinding",
@@ -75,8 +85,9 @@ export const projects = [
   },
   {
     "name": "pieces-of-home",
+    "summary": ["Play as a child delivering letters", "to machines left on the Moon", "and Mars."],
     "title": "Pieces of Home",
-    "tech": "TypeScript · Three.js · Svelte · Cloudflare Workers",
+    "tech": "TypeScript · Three.js · Svelte · Workers",
     "full": "TypeScript · Three.js · Svelte · Cloudflare Workers · Durable Objects · Web Audio API",
     "label": "Play the game",
     "url": "https://piecesofhome.pages.dev/",
@@ -88,8 +99,9 @@ export const projects = [
   },
   {
     "name": "saro",
+    "summary": ["Report a hazard, send it to the", "right city office and track how", "the city responds."],
     "title": "SARO",
-    "tech": "React · React Native · Supabase · Leaflet · AI Chatbot",
+    "tech": "React · React Native · Supabase · Leaflet",
     "full": "React (Web) · React Native (Mobile) · Supabase · Leaflet · AI Chatbot",
     "label": "Open resident portal",
     "url": "https://saro-resident.vercel.app/",
