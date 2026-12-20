@@ -78,7 +78,7 @@ function skyline(day) {
       repeat(16, j => rect(3 + j % 2 * 7, 5 + Math.floor(j / 2) * 8, 4, 4, (j + i) % 3 ? '#547299' : amber))))
 }
 
-function library(day, screen) {
+function library(day, screen, mobile) {
   const rain = repeat(2, i => `<g class="scene-bu-gwa" style="animation-delay:-${i}s">` +
     line(repeat(60, j => `M${j * 47 % 350} ${(j * 71 + i * 29) % 170 - 20}l-3 11`), '#eefaff70') + '</g>')
   const shelf = rect(234, 0, 106, 136, wood) + repeat(24, i => {
@@ -88,7 +88,7 @@ function library(day, screen) {
       rect(1, -height + 5, 9, 2, cream) + rect(-1, 0, 12, 4, '#b9744c'))
   })
   return skyline(day) + rain + rect(25, 0, 8, 136, wood) + shelf + lamp(49, 32) + counter(day) +
-    device(screen, 68, 17, 190, 25 / 36) +
+    (mobile ? device(screen, 137, 11, 72, 1704 / 786) : device(screen, 68, 17, 190, 25 / 36)) +
     group(270, 128, rect(0, 17, 64, 12, pine) + rect(3, 19, 61, 7, cream) +
       rect(4, 5, 54, 12, rust) + rect(8, 7, 50, 7, cream))
 }
@@ -127,7 +127,7 @@ function observatory(day, screen) {
     scope + device(screen, 87, 27, 205, 17 / 28)
 }
 
-function city(day, screen) {
+function city(day, screen, mobile) {
   const pin = (x, y) => group(x, y, moving('saro', disc(0, 0, 10, '#ff7c555c')) +
     path('M-7 4L0 15L7 4Z', rust) + disc(0, 0, 8, rust) + disc(0, 0, 4, cream))
   const hall = group(240, 77, path('M0 0L45 -29L90 0Z', '#e58e55') + rect(1, 0, 88, 5, cream) +
@@ -135,12 +135,13 @@ function city(day, screen) {
     rect(4, 52, 82, 4, amber) + rect(0, 56, 90, 5, cream))
   return skyline(day) + rect(0, 131, 340, 49, slate) + hall +
     repeat(8, i => rect(235 + i * 14, 150, 6, 22, '#bdc8be')) +
-    pin(20, 39) + pin(282, 27) + pin(322, 51) + device(screen, 39, 24, 193, 344 / 570)
+    pin(20, 39) + pin(282, 27) + pin(322, 51) +
+    (mobile ? device(screen, 119, 11, 72, 844 / 390) : device(screen, 39, 24, 193, 344 / 570))
 }
 
 const scenes = { sukli: bakery, 'bu-gwa': library, merkadogo: market, 'pieces-of-home': observatory, saro: city }
 
 /** Render a single project into a clipped 340 × 180 SVG viewport. */
-export function illustration({ name, theme, still, screen }) {
-  return lightAndMotion(name, still) + scenes[name](theme === 'morning', screen)
+export function illustration({ name, theme, still, screen, mobile }) {
+  return lightAndMotion(name, still) + scenes[name](theme === 'morning', screen, mobile)
 }

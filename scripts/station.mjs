@@ -1,3 +1,5 @@
+import { garden } from './pond.mjs'
+
 const ink = '#121c2c'
 const cream = '#fff1cf'
 const gold = '#ffc278'
@@ -37,59 +39,48 @@ function rain(width, height) {
 const weather = `.drizzle { animation: drizzle 1.8s linear infinite }
 @keyframes drizzle { 0%,100% { opacity:0 } 18%,82% { opacity:.26 } 100% { transform:translate(-12px,48px) } }`
 
-function clock() {
-  const ticks = repeat(12, i => `<path d="M0 -15v3" stroke="${ink}" transform="rotate(${30 * i})"/>`)
-  return group(55, 44, dot(0, 0, 20, wood) + dot(0, 0, 17, cream) + ticks +
-    `<path stroke="${ink}" stroke-width="2" d="M-8 -6L0 0L8 -9" fill="none"/>
-     <path class="second" stroke="#be4930" stroke-width="1.5" d="M0 3V-13"/>` + dot(0, 0, 2, ink))
-}
-
-function board(c) {
-  const windows = repeat(3, i => group(i * 330, 0, bay(c)))
-  const canopy = rect(0, 0, 760, 11, c.trim) + repeat(27, i => rect(i * 29, 0, 4, 11, ink))
-  const fixtures = repeat(2, i => group(27 + i * 351, 0,
-    rect(0, 1, 306, 10, ink, 3) + rect(7, 5, 292, 5, gold, 2) + rect(23, 6, 260, 3, cream, 2)))
-  const rivets = [27, 733].map(x => dot(x, 24, 2, gold) + dot(x, 215, 2, gold)).join('')
-  return windows + rect(0, 100, 760, 140, c.water) + rain(760, 240) +
-    rect(16, 12, 728, 217, c.trim, 6) + rect(21, 17, 718, 206, ink, 4) +
-    rect(367, 30, 2, 179, '#435063') + canopy + fixtures + rivets + clock()
-}
-
-function counts(stats) {
-  const rows = [
-    ['Stars', stats.stars], ['Commits · last year', stats.commits], ['Pull requests', stats.prs],
-    ['Issues', stats.issues], ['Repos contributed to · 1y', stats.contributed]
-  ]
-  return type(85, 53, 'GitHub statistics', 26, cream, heading) + rows.map(([label, value], i) => {
-    const y = 89 + 29 * i
-    return type(41, y, label, 20, cream) + type(342, y, value.toLocaleString('en-US'), 21, gold, number)
+function counts(stats, c, mobile) {
+  const metrics = [[stats.commits, 'Commits'], [stats.prs, 'Pull requests'],
+    [stats.issues, 'Issues'], [stats.stars, 'Stars'], [stats.contributed, 'Repos']]
+  const positions = mobile ? [17, 91, 185, 246, 302] : [25, 119, 233, 310, 376]
+  return metrics.map(([count, label], i) => {
+    const value = count.toLocaleString('en-US')
+    const size = Math.min(mobile ? 25 : 30, 100 / value.length)
+    return type(positions[i], mobile ? 70 : 98, value, size, c.accent, 'font-family="Consolas,monospace" font-weight="bold"') +
+      type(positions[i], mobile ? 91 : 121, label, mobile ? 13 : 14, c.text)
   }).join('')
 }
 
-function languageBoard(languages) {
-  const colors = ['#ffc278', '#85d1c3', '#f3a590', '#a5c0e2', '#bad193', '#d4a8cc']
-  const max = Math.max(1, ...languages.map(item => item.percent))
-  return type(391, 53, 'Top languages', 26, cream, heading) + languages.slice(0, 6).map(({name, percent}, i) => {
-    const y = 84 + 25 * i
-    const bar = rect(0, 0, 109 * percent / max, 7, colors[i], 3)
-    const label = name.length > 13 ? name.slice(0, 12) + '…' : name
-    return type(391, y, label, 18, cream) + rect(531, y - 10, 109, 7, '#354256', 3) +
-      group(531, y - 10, `<g class="meter" style="animation-delay:${i * .07}s">${bar}</g>`) +
-      type(717, y, percent.toFixed(1) + '%', 18, cream, number)
+function languageBoard(languages, c, mobile, day) {
+  const colors = day ? ['#cf6c32','#389889','#497dbe','#be596b','#8968b8','#b48c27']
+    : ['#ff9763','#71cbbb','#85bdfa','#fbabb6','#bdacee','#edcd79']
+  const w = mobile ? 155 : 184
+  return languages.map(({ name, percent }, i) => {
+    const y = (mobile ? 169 : 204) + Math.floor(i / 2) * (mobile ? 36 : 39)
+    const x = (mobile ? 17 : 25) + i % 2 * (mobile ? 171 : 208)
+    const limit = mobile ? 13 : 15
+    const label = name.length > limit ? name.slice(0, limit - 1) + '…' : name
+    return type(x, y, label, mobile ? 13 : 14, c.text) +
+      type(x + w, y, percent.toFixed(2) + '%', mobile ? 12 : 13, c.ink, number + ' font-weight="bold"') +
+      rect(x, y + 7, w, 4, day ? '#dfd4c3' : '#33465a', 2) +
+      rect(x, y + 7, w * percent / 100, 4, colors[i], 2)
   }).join('')
 }
 
-/** A split station board displaying the last successful statistics refresh. */
-export function station({ theme, still, stats }) {
-  const css = `.second { animation: tick 60s linear infinite }
-    @keyframes tick { to { transform:rotate(360deg) } }
-    .meter { animation: readout .8s cubic-bezier(.23,1,.32,1) backwards }
-    @keyframes readout { from { opacity:.55; transform:scaleX(.83) } }
-    .glint { animation: sweep 11s linear infinite }
-    @keyframes sweep { 0%,50% { transform:translateX(-90px) } 100% { transform:translateX(810px) } }`
-  return motion(still, weather + css) + `<g font-family="Arial,sans-serif">${board(themes[theme])}
-    ${counts(stats)}${languageBoard(stats.languages)}
-    <path class="glint" d="M0 20H58L0 220H-58Z" fill="${cream}" opacity=".035"/></g>`
+/** Keep the data separate from the moving water and the fish. */
+export function station({ theme, still, stats, c, mobile }) {
+  const day = theme === 'morning'
+  const date = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Manila'
+  }).format(new Date(stats.updated))
+  const [x, right, y, height] = mobile ? [17, 343, 137, 596] : [25, 417, 177, 347]
+  const copy = type(x, mobile ? 32 : 48, 'GitHub statistics', mobile ? 24 : 30, c.ink, heading) +
+    counts(stats, c, mobile) + rect(x, y - 35, right - x, 1, c.line) +
+    type(x, y, 'Languages', 19, c.ink, heading) + type(right, y, date, 12, c.text, number) +
+    languageBoard(stats.languages, c, mobile, day) +
+    type(x, mobile ? 279 : 324, 'Commits and repo contributions cover the past year.', mobile ? 11.5 : 12, c.text)
+  return [garden({ mobile, theme, still }) +
+    `<g font-family="Arial,sans-serif">${group(0, mobile ? 296 : 0, copy)}</g>`, height]
 }
 
 function carriage() {
@@ -115,24 +106,53 @@ function counter() {
     '<path d="M-21 -25H21Q20 1 0 1Q-20 1 -21 -25" fill="#ffe5bb"/>' +
     '<ellipse cx="0" cy="-24" rx="19" ry="4" fill="#573834"/>' +
     '<path class="vapour" d="M-6 -33q-4 -6 0 -11t0 -11M4 -32q-4 -6 0 -11" fill="none" stroke="#fff4d4" stroke-width="2" opacity=".7"/>'
-  const letter = `<g transform="rotate(-9)">${rect(0, 0, 76, 30, cream, 2)}
-    <path d="M0 0L38 21L76 0" stroke="#ca966d" fill="none"/>${dot(38, 19, 5, '#bf4a33')}</g>`
   return rect(0, 100, 330, 40, wood) + rect(0, 100, 330, 4, '#db9865') +
-    group(239, 125, cup) + group(112, 107, letter)
+    group(275, 133, cup)
 }
 
-/** A passing train behind an envelope and coffee on the café windowsill. */
-export function crossing({ theme, still, email }) {
-  const c = themes[theme]
-  const css = `.train { animation: pass 18s linear -4s infinite }
-    @keyframes pass { 0%,12% { transform:translateX(-360px) } 68%,100% { transform:translateX(350px) } }
-    .signal { animation: alternateLamp 1.25s ease-in-out infinite alternate }
-    @keyframes alternateLamp { to { opacity:0 } }
-    .vapour { animation: steam 4.8s ease-in-out infinite alternate }
-    @keyframes steam { to { transform:translate(4px,-6px); opacity:.35 } }`
-  return motion(still, weather + css) + `<svg width="317" height="140" overflow="hidden">${bay(c)}
-    ${railway()}${rain(318, 115)}${counter()}${rect(309, 0, 8, 140, c.trim)}</svg>` +
-    `<g font-family="Arial,sans-serif">${type(340, 44, 'Get in touch', 31, c.text, heading)}
-    ${type(340, 78, 'Tell me what you’d like to build.', 21, c.text)}
-    ${type(340, 112, email.replace(/^mailto:/, '') + ' ↗', 21, c.accent, 'font-weight="bold"')}</g>`
+const colors = ['#f5c27b','#71c7bd','#82a3eb','#ea907b','#a4bf87','#b699d0']
+const code = ['const allen = {','  mobile: true,','  web: true,','  ai: true,','  openToWork: true','}','connect(allen)']
+const ide = `<g transform="translate(38 4)">
+<rect width="190" height="118" rx="7" fill="#0b1220" stroke="#907d6f" stroke-width="2"/><rect x="6" y="6" width="178" height="104" fill="#15263a"/>
+<path fill="#293957" d="M6 6H184V19H6ZM6 19H26V110H6Z"/>
+${repeat(3,k=>`<circle cx="${13+7*k}" cy="12" r="2.2" fill="${colors[k]}"/>`)}
+<g font-family="Consolas,monospace" font-size="8" fill="#e3e8ef"><text x="52" y="15">contact.ts</text>
+${code.map((l,k)=>`<text x="13" y="${31+11*k}" fill="#a6aec5">${k+1}</text><g class="type t${k}"><text x="32" y="${31+11*k}" xml:space="preserve" fill="${colors[k%6]}">${l}</text></g>`).join('')}
+<path class="cursor" d="M102 90v10" stroke="white" stroke-width="2"/></g>
+<path d="M-14 119H204L212 128H-22Z" fill="#b1bac1"/><path d="M-22 128H212L207 132H-18Z" fill="#697889"/><rect x="69" y="122" width="50" height="4" rx="2" fill="#6f7a86"/></g>`
+
+const typing = code.map((line, i) => `
+  .t${i}{transform-box:fill-box;animation:line${i} 12s steps(${line.length},end) -4.6s infinite}
+  @keyframes line${i}{
+    0%,${2+i*10}%{clip-path:inset(0 100% 0 0)}
+    ${11+i*10}%,94%{clip-path:inset(0)}
+    100%{clip-path:inset(0 100% 0 0)}
+  }`).join('')
+const pass = `.train{animation:pass 18s linear -6s infinite}
+  @keyframes pass{from{transform:translateX(-344px)}to{transform:translateX(500px)}}
+  .signal{animation:lamp 1.4s ease-in-out infinite alternate}
+  @keyframes lamp{to{opacity:0}}`
+
+export function bayview({ theme, still }) {
+  const view = bay(themes[theme]) + railway() + rain(330, 120)
+  return motion(still, weather + pass) + `<g transform="translate(-100 -5) scale(1.8)">${view}</g>
+<path stroke="#192739" stroke-width="7" d="M0 42h305M76 0v198M238 0v198"/>
+<path d="M0 170H305V198H0" fill="#a66143"/><path d="M0 176H305" stroke="#573639" stroke-width="6"/>
+<g transform="translate(228 165)"><ellipse cy="6" rx="35" ry="6" fill="#f4d7ac"/><ellipse cx="24" cy="-9" rx="11" ry="9" fill="none" stroke="#ffdda7" stroke-width="5"/><path d="M-24 -19H24Q22 8 4 7H-6Q-21 8 -24 -19" fill="#ffe6c3"/><ellipse cy="-19" rx="24" ry="5" fill="#643529"/></g>`
+}
+
+export function crossing({ theme, still, email, availability, c, mobile }) {
+  const css = `.vapour{animation:steam 4.7s ease-in-out infinite alternate}
+    @keyframes steam{to{transform:translate(3px,-7px);opacity:.2}}
+    .cursor{animation:blink 1.3s ease-in-out infinite,wait 12s -4.6s infinite}
+    @keyframes wait{0%,70%,96%,100%{visibility:hidden}71%,95%{visibility:visible}}
+    @keyframes blink{50%{opacity:.1}}`
+  const scene = bay(themes[theme]) + railway() + rain(330, 110) + counter() + ide
+  const [x, y, w, h] = mobile ? [14, 14, 332, 146] : [0, 0, 318, 140]
+  const copy = type(0, 0, 'Get in touch', mobile ? 24 : 30, c.ink, heading) +
+    type(0, 30, availability, 15, c.text) +
+    type(0, 62, email + ' ↗', 16, c.accent, 'font-weight="bold"')
+  return [motion(still, weather + css + pass + typing) +
+    `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 318 140" overflow="hidden">${scene}</svg>
+     <g font-family="Arial,sans-serif">${group(mobile ? 16 : 340, mobile ? 194 : 50, copy)}</g>`, mobile ? 277 : 140]
 }

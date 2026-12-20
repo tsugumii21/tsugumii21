@@ -7,20 +7,24 @@ export const links = {
 }
 
 export const bio = [
-  "I’m Allen, an IT student at Bicol University Polangui.",
-  "I build tools for local shops, markets and students,",
-  "from offline checkouts to grade calculators."
+  "I’m Allen, a full-stack web and mobile app developer, AI enthusiast and BSIT student at Bicol University.",
+  "I build responsive apps with clean architecture, offline-first data and AI features that help people work and study."
 ]
 
 export const capabilities = [
-  ["Mobile apps", "Flutter and React Native"],
-  ["Web apps", "Responsive sites and dashboards"],
-  ["AI tools", "Study assistants and document readers"],
-  ["Business systems", "Offline sales, maps and reporting"]
+  ["Mobile apps", "Cross-platform apps that keep working offline.", "Sukli POS · MerkadoGo"],
+  ["Web apps", "Responsive dashboards, portals and study tools.", "BU GWA · SARO"],
+  ["AI features", "Study assistants, document scanning and search.", "BU GWA · MerkadoGo"],
+  ["Backend systems", "APIs, user accounts and data sync across devices.", "Sukli POS · SARO"]
 ]
+
+export const availability = "Open to collaborations, jobs and internships."
 
 export const awards = [
   {
+    project: 'Pieces of Home',
+    short: 'NASA Space Apps 2026',
+    caption: ['Grand Champion · Legazpi City', 'Global Nominee'],
     event: 'NASA Space Apps Challenge 2026',
     result: 'Grand Champion · Global Nominee',
     lines: [
@@ -31,6 +35,9 @@ export const awards = [
     honors: 'Most Creative, Highest Impact, Most Relevant, Highest Validity and Best Space Heritage Storytelling'
   },
   {
+    project: 'SARO',
+    short: 'Ibalong Hackathon 2026',
+    caption: ['Third place out of 35 teams', 'Bantong Award'],
     event: 'Ibalong Festival Hackathon 2026',
     result: 'Third place · Bantong Award',
     lines: [

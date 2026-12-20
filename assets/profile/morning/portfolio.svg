@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 62" role="img" aria-label="Portfolio">
-<rect width="152" height="62" rx="16" fill="#fff3d9"/>
-<path transform="translate(11 19) scale(0.82)" d="M1 8H29V26H1ZM10 8V3H20V8M1 15H29M15 14V18" fill="none" stroke="#903c20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="91" y="39" font-family='Arial, Helvetica, sans-serif' font-size="21" fill="#19253a" font-weight="600" text-anchor="middle">Portfolio</text>
+<rect width="152" height="62" rx="16" fill="#fff5e3"/>
+<clipPath id="panel"><rect width="152" height="62" rx="14"/></clipPath>
+<g clip-path="url(#panel)"><path transform="translate(11 19) scale(0.82)" d="M1 8H29V26H1ZM10 8V3H20V8M1 15H29M15 14V18" fill="none" stroke="#90401c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="91" y="39" font-family='Arial, Helvetica, sans-serif' font-size="21" fill="#16283b" font-weight="600" text-anchor="middle">Portfolio</text></g>
 </svg>

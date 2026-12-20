@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 
 const service = 'https://github-readme-stats-dun-rho-69.vercel.app/api'
 const account = 'username=tsugumii21&disable_animations=true'
@@ -15,7 +15,7 @@ async function card(path) {
 export function parseStats(totals, usage) {
   const description = totals.match(/<desc\b[^>]*>([^<]*)<\/desc>/)?.[1].replace(/\s+/g, ' ')
   const counts = description?.match(/^Total Stars Earned: (\d+), Total Commits \(last year\)\s*: (\d+), Total PRs: (\d+), Total Issues: (\d+), Contributed to \(last year\): (\d+)$/)
-  assert(counts, 'Incomplete totals. Keeping previous station board.')
+  assert(counts, 'Incomplete totals. Keeping previous profile data.')
   const [stars, commits, prs, issues, contributed] = counts.slice(1).map(Number)
   const entries = [...usage.matchAll(/<text data-testid="lang-name"[^>]*>([^<]*)<\/text>/g)]
   const languages = entries.map(([, value]) => {
@@ -28,10 +28,19 @@ export function parseStats(totals, usage) {
   return { stars, commits, prs, issues, contributed, languages }
 }
 
+// Keep the data date stable when a scheduled check finds no changes.
+export function snapshot(previous, data, now = new Date()) {
+  const { updated, ...last } = previous
+  if (updated && JSON.stringify(last) === JSON.stringify(data)) return previous
+  return { ...data, updated: now.toISOString() }
+}
+
 if (import.meta.main) {
   const data = parseStats(...await Promise.all([
     card('?' + account + '&show_icons=true&count_private=false&hide_rank=true'),
     card('/top-langs/?' + account + '&layout=compact&langs_count=6')
   ]))
-  writeFileSync(new URL('./stats.json', import.meta.url), JSON.stringify(data, null, 2) + '\n')
+  const path = new URL('./stats.json', import.meta.url)
+  const previous = JSON.parse(readFileSync(path, 'utf8'))
+  writeFileSync(path, JSON.stringify(snapshot(previous, data), null, 2) + '\n')
 }
