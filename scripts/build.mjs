@@ -184,17 +184,6 @@ function renderSection([name, alt, , render], theme, still, mobile = false) {
   const [body, height] = render({ c, draw, still, theme, mobile, text, wrap, lines })
   const folder = (still ? 'still/' : '') + theme + (mobile ? '-mobile' : '')
   emit(`assets/profile/${folder}/${name}.svg`, svg(alt, body, mobile ? 360 : width, height, c.paper))
-
-  if (name === 'closing') {
-    const full = mobile ? 360 : width
-    // Split between stacked actions so both linked images share the profile width.
-    const split = mobile ? 383 : 181
-    const panel = svg(alt, body, full, height, c.paper)
-    for (const [key, y, span] of [['email', 0, split], ['portfolio', split, height-split]]) {
-      const slice = panel.replace(`viewBox="0 0 ${full} ${height}"`, `width="${full}" height="${span}" viewBox="0 ${y} ${full} ${span}"`)
-      emit(`assets/profile/${folder}/closing-row-${key}.svg`, slice)
-    }
-  }
 }
 
 function renderControls(theme) {
@@ -233,9 +222,7 @@ function image(key, alt, url, still, size = '100%', responsive = true) {
 function page(still) {
   const cards = contacts.map(([name, handle]) =>
     image(name.toLowerCase(), name, links[name], still, '144', false))
-  const panels = sections.map(([key, alt, url]) => key === 'closing'
-    ? image('closing-row-email', alt, links.Email, still, String(width)) + '<br>' + image('closing-row-portfolio', 'Visit Allen P. Del Valle’s portfolio', links.Portfolio, still, String(width))
-    : image(key, alt, url, still, '760'))
+  const panels = sections.map(([key, alt, url]) => image(key, alt, url, still, '760'))
   const afterHeading = sections.findIndex(([name]) => name === 'connect') + 1
   panels.splice(afterHeading, 0, cards.join(' '))
   return [

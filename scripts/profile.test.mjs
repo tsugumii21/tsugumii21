@@ -65,10 +65,10 @@ test('both generated pages resolve every asset and expose the same accessible co
   const pages = ['README.md', 'README-still.md'].map(file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'))
   for (const page of pages) {
     assert.doesNotMatch(page, /<details>|calendar|Turn motion off/i)
-    assert.match(page, /portfolio\.svg[\s\S]+sukli\.svg[\s\S]+station\.svg[\s\S]+languages\.svg[\s\S]+shelf\.svg[\s\S]+closing-row-email\.svg[\s\S]+closing-row-portfolio\.svg/)
-    assert.doesNotMatch(page, /OpenAI|pond\.svg/)
-    const footerImages = [...page.matchAll(/<img src="[^"]*closing-row-(?:email|portfolio)\.svg" width="([^"]+)"/g)]
-    assert.deepEqual(footerImages.map(match => match[1]), ['760', '760'])
+    assert.match(page, /portfolio\.svg[\s\S]+sukli\.svg[\s\S]+station\.svg[\s\S]+languages\.svg[\s\S]+shelf\.svg[\s\S]+closing\.svg/)
+    assert.doesNotMatch(page, /OpenAI|pond\.svg|closing-row-/)
+    const footerImages = [...page.matchAll(/<img src="[^"]*closing\.svg" width="([^"]+)"/g)]
+    assert.deepEqual(footerImages.map(match => match[1]), ['760'])
     assert.match(page, /ChatGPT/)
     for (const [, path] of page.matchAll(/(?:src|srcset)="([^"]+)"/g)) {
       const image = readFileSync(new URL('../' + path, import.meta.url), 'utf8')
