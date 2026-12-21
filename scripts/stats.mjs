@@ -19,12 +19,15 @@ export function parseStats(totals, usage) {
   const [stars, commits, prs, issues, contributed] = counts.slice(1).map(Number)
   const entries = [...usage.matchAll(/<text data-testid="lang-name"[^>]*>([^<]*)<\/text>/g)]
   const languages = entries.map(([, value]) => {
-    const match = value.trim().match(/^([A-Za-z0-9.+# -]{1,24}) ([\d.]+)%$/)
+    const match = value.trim().match(/^([A-Za-z0-9.+#* -]{1,24}) ([\d.]+)%$/)
     assert(match, 'Unexpected language label')
     return { name: match[1], percent: Number(match[2]) }
   })
+  const names = new Set(languages.map(row => row.name.toLowerCase()))
+  assert(names.size === languages.length && languages.every(row => row.percent >= 0 && row.percent <= 100),
+    'Invalid language shares')
   const sum = languages.reduce((total, row) => total + row.percent, 0)
-  assert(languages.length <= 6 && Math.abs(sum - 100) < 0.1, 'Invalid language percentages')
+  assert(languages.length <= 100 && Math.abs(sum - 100) < 0.1, 'Invalid language percentages')
   return { stars, commits, prs, issues, contributed, languages }
 }
 
@@ -38,7 +41,7 @@ export function snapshot(previous, data, now = new Date()) {
 if (import.meta.main) {
   const data = parseStats(...await Promise.all([
     card('?' + account + '&show_icons=true&count_private=false&hide_rank=true'),
-    card('/top-langs/?' + account + '&layout=compact&langs_count=6')
+    card('/top-langs/?' + account + '&layout=compact&langs_count=100')
   ]))
   const path = new URL('./stats.json', import.meta.url)
   const previous = JSON.parse(readFileSync(path, 'utf8'))

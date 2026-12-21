@@ -1,21 +1,37 @@
 // Run node scripts/build.mjs to regenerate both views and their SVGs.
 // Run node scripts/build.mjs --check to detect drift without writing files.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 
-import { availability, awards, bio, capabilities, links, projects, skills } from './content.mjs'
+import { availability, contacts, invitation, awards, bio, capabilities, links, projects, skills } from './content.mjs'
 import { medals } from './awards.mjs'
-import { station, bayview, crossing } from './station.mjs'
+import { buildList } from './capabilities.mjs'
+import { activity, languageMenu, languageShares } from './receipt.mjs'
+import { menu, contact } from './shelves.mjs'
+import { bayview, crossing } from './station.mjs'
 import { illustration } from './scenes.mjs'
 import { animate } from './motion.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+// SVG images are isolated documents, so each carries its own licensed font data.
+const fontFaces = [
+  ['Newsreader', 500, 'newsreader-500'],
+  ['DM Sans', 400, 'dm-sans-400'],
+  ['DM Sans', 700, 'dm-sans-700']
+].map(([family, weight, file]) => {
+  const bytes = readFileSync(root + 'assets/fonts/' + file + '.woff2').toString('base64')
+  return `@font-face{font-family:"${family}";font-weight:${weight};src:url(data:font/woff2;base64,${bytes}) format("woff2")}`
+}).join('')
+const typography = `<style>${fontFaces}
+text{font-family:"DM Sans",sans-serif}
+text[font-family*="Georgia"],text[font-family*="Newsreader"]{font-family:Newsreader,serif;font-weight:500}
+</style>`
 const stats = JSON.parse(readFileSync(root + 'scripts/stats.json', 'utf8'))
 const totals = ['Stars · ' + stats.stars, 'Commits last year · ' + stats.commits, 'Pull requests · ' + stats.prs,
   'Issues · ' + stats.issues, 'Repositories contributed to last year · ' + stats.contributed].join(' / ')
-const languages = stats.languages.map(row => row.name + ' ' + row.percent + '%').join(' · ')
+const languages = languageShares(stats.languages).map(row => row.name + ' ' + row.percent + '%').join(' · ')
 const check = process.argv.includes('--check')
 const palette = {
   night: { paper: '#101c2c', ink: '#f8edd7', text: '#d0dae6', accent: '#ffc382', line: '#314055', teal: '#68ada6' },
@@ -23,7 +39,6 @@ const palette = {
 }
 const width = 760
 const margin = 30
-const edge = width - margin
 const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
 const serif = 'Georgia, "Times New Roman", serif'
 const sans = 'Arial, Helvetica, sans-serif'
@@ -34,6 +49,7 @@ function emit(path, data) {
     assert(readFileSync(file, 'utf8').replaceAll('\r\n', '\n') === data, path + ' needs rebuilding')
     return
   }
+  if (existsSync(file) && readFileSync(file, 'utf8').replaceAll('\r\n', '\n') === data) return
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, data)
 }
@@ -46,17 +62,9 @@ function lines(copy, y, color, x = margin, size = 27, step = 36) {
   return copy.map((line, i) => text(x, y + i * step, line, size, color)).join('\n')
 }
 
-function rule(y, color, x = margin) {
-  return `<path d="M${x} ${y}H${edge}" stroke="${color}" stroke-width="1.6"/>`
-}
-
-function icon(x, y, path, color, scale = 1) {
-  return `<path transform="translate(${x} ${y}) scale(${scale})" d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
-}
-
 function svg(label, art, w, h, bg) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escape(label)}">
-<rect width="${w}" height="${h}" rx="16" fill="${bg}"/>
+${typography}<rect width="${w}" height="${h}" rx="16" fill="${bg}"/>
 <clipPath id="panel"><rect width="${w}" height="${h}" rx="14"/></clipPath>
 <g clip-path="url(#panel)">${art}</g>
 </svg>
@@ -72,10 +80,6 @@ function scene(name, theme, still, y = 0, w = width, x = 0) {
   const drawing = still ? body : animate(name, body)
   // Preserve the original crop. Some scene geometry extends past the window.
   return `<svg x="${x}" y="${y}" width="${w}" height="${height * w / 1000}" viewBox="0 0 1000 ${height}" overflow="hidden" font-family="Segoe UI, sans-serif">${drawing}</svg>`
-}
-
-function heading(title, y, c) {
-  return text(margin, y, title, 30, c.ink, serif, 700)
 }
 
 function wrap(copy, limit) {
@@ -104,28 +108,6 @@ function about({ c, mobile, theme, still }) {
   return [art, Math.max(mobile ? 0 : 208, lineY - 4)]
 }
 
-const capabilityIcons = [
-'<rect x="9" y="2" width="21" height="34" rx="4"/><path d="M16 31h7M16 6h6M13 14h13M13 19h9"/>',
-'<rect x="2" y="5" width="34" height="26" rx="3"/><path d="M2 12h34M8 8h1M13 8h1M13 17l-4 4 4 4M25 17l4 4-4 4M20 16l-3 10"/>',
-'<path d="M18 3Q17 18 3 19Q17 20 18 35Q19 20 33 19Q19 18 18 3ZM31 1V11M26 6H36"/>',
-'<ellipse cx="19" cy="8" rx="15" ry="5"/><path d="M4 8v22c0 7 30 7 30 0V8M4 18c0 7 30 7 30 0"/>']
-
-function buildList({ c, mobile }) {
-  let art = text(mobile ? 16 : 24, mobile ? 37 : 46, 'What I can build', mobile ? 24 : 30, c.ink, serif, 700)
-  for (const [i, [title, description, examples]] of capabilities.entries()) {
-    const x = mobile ? 16 : 24 + i % 2 * 366
-    const y = mobile ? 53 + i * 114 : 65 + Math.floor(i / 2) * 123
-    const color = i % 2 ? c.teal : c.accent
-    art += `<path d="M${x} ${y}h${mobile ? 328 : 345}" stroke="${c.line}"/>
-      <g transform="translate(${x} ${y+16})" fill="none" stroke="${color}" stroke-width="2"
-      stroke-linejoin="round" stroke-linecap="round">${capabilityIcons[i]}</g>`
-    art += text(x + 54, y + 32, title, 20, c.ink, serif, 700)
-    art += lines(wrap(description, 36), y + 57, c.text, x + 54, 15, 20)
-    art += text(x + 54, y + 100, examples, 14, c.accent, sans, 600)
-  }
-  return [art, mobile ? 514 : 309]
-}
-
 function honors({ c, mobile }) {
   const w = mobile ? 360 : width
   const y = mobile ? 96 : 202
@@ -143,11 +125,7 @@ function honors({ c, mobile }) {
   return [art, y + (mobile ? 116 : 124)]
 }
 
-function screenshot(name, theme, mobile) {
-  if (mobile && ['bu-gwa', 'saro'].includes(name)) {
-    const file = name === 'saro' ? name : name + '-' + theme
-    return 'data:image/webp;base64,' + readFileSync(root + 'assets/screens/' + file + '.webp').toString('base64')
-  }
+function screenshot(name) {
   // Desktop BU GWA uses the original light capture in both themes.
   const src = readFileSync(root + `assets/cafe/still/night/${name}.svg`, 'utf8')
   const screen = src.match(/href="(data:image\/webp;base64,[^"]+)"/)?.[1]
@@ -156,8 +134,8 @@ function screenshot(name, theme, mobile) {
 }
 
 function project({ c, theme, still, mobile }, item, index) {
-  const screen = screenshot(item.name, theme, mobile)
-  const image = illustration({ name: item.name, theme, still, screen, mobile })
+  const screen = screenshot(item.name)
+  const image = illustration({ name: item.name, theme, still, screen })
   const x = mobile ? 15 : index % 2 ? 22 : 378
   const start = index === 0 ? (mobile ? 46 : 57) : 0
   const title = item.name === 'bu-gwa' ? 'BU GWA Calculator' : item.title
@@ -166,99 +144,77 @@ function project({ c, theme, still, mobile }, item, index) {
   const left = mobile ? 14 : index % 2 ? 405 : 15
   const w = mobile ? 332 : 340
   const h = mobile ? 176 : 180
-  art += `<clipPath id="frame"><rect x="${left}" y="${start+15}" width="${w}" height="${h}" rx="8"/></clipPath>
-    <g clip-path="url(#frame)"><svg x="${left}" y="${start+15}" width="${w}" height="${h}"
+  const rows = wrap(item.summary, mobile ? 40 : 44)
+  const techY = top + 74 + rows.length * 23
+  const imageY = mobile ? start + 15 : Math.round((techY + 53 + start - h) / 2)
+  art += `<clipPath id="frame"><rect x="${left}" y="${imageY}" width="${w}" height="${h}" rx="8"/></clipPath>
+    <g clip-path="url(#frame)"><svg x="${left}" y="${imageY}" width="${w}" height="${h}"
       viewBox="0 0 340 180" overflow="hidden">${image}</svg></g>`
   art += text(x, top + 36, title, 24, c.ink, serif, 700)
-  const rows = wrap(item.summary.join(' '), mobile ? 41 : 43)
   art += lines(rows, top + 64, c.text, x, 16, 23)
-  const techY = top + 74 + rows.length * 23
   art += text(x, techY, item.tech, 14, c.accent)
   art += text(x, techY + 31, item.label + ' ↗', 16, c.accent, sans, 700)
   return [art, Math.max(start + 210, techY + 53)]
 }
 
-// Six hand-drawn chapter marks for the menu, in the same order as the skill groups.
-const menuIcons = [
-  'M9 7L2 14L9 21M22 7L29 14L22 21M18 2L13 26',
-  'M1 8L16 1L31 8L16 15ZM1 14L16 21L31 14M1 20L16 27L31 20',
-  'M2 7a14 5 0 1 1 28 0a14 5 0 1 1 -28 0v15a14 5 0 0 0 28 0V7M2 15a14 5 0 0 0 28 0',
-  'M2 5H30V26H2ZM3 10H29M7 14L11 18L7 22M15 22H22',
-  'M3 25L6 17L22 1L29 8L13 24L3 26ZM6 17L13 24M18 5L25 12M19 26H30',
-  'M11 1H21V9H11ZM16 9V15M6 20V15H26V20M1 20H11V28H1ZM21 20H31V28H21Z'
-]
-
-function menu({ c, mobile }) {
-  if (mobile) return phoneMenu(c)
-  let art = heading('Tech stack & tools', 42, c)
-  const labels = ['Languages', 'Frameworks', 'Backend & cloud', 'AI & dev tools', 'Design', 'Systems']
-  let y = 66
-  for (const [i, [, ...copy]] of skills.entries()) {
-    art += rule(y - 7, c.line) + icon(margin, y + 5, menuIcons[i], c.accent, .8)
-    art += text(69, y + 25, labels[i], 20, c.ink, serif, 700)
-    art += lines(copy, y + 14, c.text, 262, 18, 21)
-    y += Math.max(49, 18 + copy.length * 21)
-  }
-  return [art, y + 4]
-}
-
-function phoneMenu(c) {
-  let art = text(16, 38, 'Tech stack & tools', 24, c.ink, serif, 700)
-  let y = 54
-  const labels = ['Languages', 'Frameworks', 'Backend & cloud', 'AI & development', 'Design', 'Systems']
-  for (const [i, [, ...copy]] of skills.entries()) {
-    const rows = copy
-    art += `<path d="M16 ${y}h328" stroke="${c.line}"/>`
-    art += text(16, y + 25, labels[i], 17, c.ink, serif, 700) + lines(rows, y + 49, c.text, 16, 14, 21)
-    y += 42 + 21 * rows.length
-  }
-  return [art, y + 6]
+function connect({ mobile, c }) {
+  const x = mobile ? 180 : 380
+  const rule = (a, b) => `<path d="M${a} 23H${b}" stroke="${c.line}"/>`
+  return [rule(15, x - 112) + rule(x + 112, x * 2 - 15) +
+    text(x, 30, 'Connect with me', 23, c.ink, serif, 700, 'middle'), 46]
 }
 
 // Each illustration links as one unit. Embedded SVG links do not work in an img.
 const sections = [
-  ['hero', 'Allen Del Valle · Full-stack web and mobile developer · AI enthusiast.', links.Portfolio, ({ draw }) => ['<svg width="760" height="320" overflow="hidden">' + draw('hero', -22) + '</svg>', 320]],
+  ['hero', 'Allen P. Del Valle · Full-stack web and mobile developer · AI enthusiast.', links.Portfolio, ({ draw }) => ['<svg width="760" height="320" overflow="hidden">' + draw('hero', -22) + '</svg>', 320]],
   ['about', 'About me. ' + bio.join(' '), '', about],
-  ['build', 'What I can build. ' + capabilities.flat().join(' · '), '', buildList],
+  ['connect', 'Connect with me', '', connect],
+  ...projects.map((p, i) => [p.name, [p.title, p.summary, p.detail, p.full, p.label].join(' '), p.url, ctx => project(ctx, p, i)]),
   ['wall', awards.map(a => a.project + ' — ' + a.event + ' — ' + a.caption.join(' · ') + '. ' + a.lines.join(' ') + (a.honors ? ' ' + a.honors : '')).join('. '), '', honors],
-  ...projects.map((p, i) => [p.name, [p.title, ...p.lines, p.full, p.label].join(' '), p.url, ctx => project(ctx, p, i)]),
+  ['build', 'What I can build. ' + capabilities.flat().join(' · '), '', buildList],
+  ['station', 'GitHub activity. ' + totals, links.GitHub, ctx => activity({ ...ctx, stats })],
+  ['languages', 'Programming languages. ' + languages, links.GitHub, ctx => languageMenu({ ...ctx, stats })],
   ['shelf', 'Tech stack & tools. ' + skills.flat().join(' · '), '', menu],
-  ['station', 'GitHub statistics. ' + totals + '. ' + languages, links.GitHub, ctx => station({ ...ctx, stats })],
-  ['closing', availability + ' Get in touch with Allen at ' + links.Email.slice(7), links.Email, ctx => crossing({ ...ctx, availability, email: links.Email.slice(7) })]
+  ['closing', invitation + ' ' + availability + ' Get in touch with Allen P. Del Valle at ' + links.Email.slice(7), links.Email, ctx => crossing({ ...ctx, availability, email: links.Email.slice(7) })]
 ]
 
 function renderSection([name, alt, , render], theme, still, mobile = false) {
   const c = palette[theme]
   const draw = (key, ...bounds) => scene(key, theme, still, ...bounds)
-  const [body, height] = render({ c, draw, still, theme, mobile })
+  const [body, height] = render({ c, draw, still, theme, mobile, text, wrap, lines })
   const folder = (still ? 'still/' : '') + theme + (mobile ? '-mobile' : '')
   emit(`assets/profile/${folder}/${name}.svg`, svg(alt, body, mobile ? 360 : width, height, c.paper))
+
+  if (name === 'closing') {
+    const full = mobile ? 360 : width
+    const split = full * 0.78
+    const panel = svg(alt, body, full, height, c.paper)
+    for (const [key, x, span] of [['email', 0, split], ['portfolio', split, full-split]]) {
+      const slice = panel.replace(`viewBox="0 0 ${full} ${height}"`, `viewBox="${x} 0 ${span} ${height}"`)
+      emit(`assets/profile/${folder}/closing-${key}.svg`, slice)
+    }
+  }
 }
 
 function renderControls(theme) {
   const c = palette[theme]
-  const paths = {
-    Portfolio: 'M1 8H29V26H1ZM10 8V3H20V8M1 15H29M15 14V18',
-    GitHub: 'M4 5H26V25H4ZM12 11L8 15L12 19M18 11L22 15L18 19',
-    LinkedIn: 'M4 3H27V26H4ZM10 13V21M10 8V9M15 21V13M15 16Q21 10 21 16V21',
-    Facebook: 'M3 3H27V27H3ZM14 26V12Q14 7 20 8M10 16H20',
-    Email: 'M1 5H29V25H1ZM1 5L15 17L29 5'
+  for (const [name, handle] of contacts) {
+    for (const still of [true, false]) {
+      const body = contact(name, handle, c, still, text)
+      const folder = (still ? 'still/' : '') + theme
+      emit(`assets/profile/${folder}/${name.toLowerCase()}.svg`, svg(name, body, 152, 48, c.paper))
+    }
   }
-  for (const [name, path] of Object.entries(paths)) {
-    const body = icon(11, 19, path, c.accent, .82) + text(91, 39, name, 21, c.ink, sans, 600, 'middle')
-    emit(`assets/profile/${theme}/${name.toLowerCase()}.svg`, svg(name, body, 152, 62, c.paper))
-  }
-
 }
 
-function image(key, alt, url, still, size = '100%', animated = false) {
+function image(key, alt, url, still, size = '100%', responsive = true) {
   const path = './assets/profile/'
   const src = (theme, frozen, phone = false) =>
     path + (frozen ? 'still/' : '') + theme + (phone ? '-mobile' : '') + '/' + key + '.svg'
-  const variants = animated && key !== 'hero' ? [true, false] : [false]
+  const variants = responsive && key !== 'hero' ? [true, false] : [false]
   let html = '<picture>'
   for (const phone of variants) {
-    for (const frozen of animated && !still ? [true, false] : [still]) {
+    for (const frozen of !still ? [true, false] : [still]) {
       for (const theme of ['morning', 'night']) {
         const conditions = [
           phone && '(max-width: 767px)',
@@ -274,10 +230,13 @@ function image(key, alt, url, still, size = '100%', animated = false) {
 }
 
 function page(still) {
-  const nav = Object.entries(links).map(([label, url]) =>
-    image(label.toLowerCase(), label, url, false, '16.5%')).join(' ')
-  const panels = sections.map(([key, alt, url]) => image(key, alt, url, still, '760', true))
-  panels.splice(1, 0, nav)
+  const cards = contacts.map(([name, handle]) =>
+    image(name.toLowerCase(), name, links[name], still, '144', false))
+  const panels = sections.map(([key, alt, url]) => key === 'closing'
+    ? image('closing-email', alt, links.Email, still, '78%') + image('closing-portfolio', 'Visit Allen P. Del Valle’s portfolio', links.Portfolio, still, '22%')
+    : image(key, alt, url, still, '760'))
+  const afterHeading = sections.findIndex(([name]) => name === 'connect') + 1
+  panels.splice(afterHeading, 0, cards.join(' '))
   return [
     '<!-- Generated with node scripts/build.mjs. Edit scripts/content.mjs for profile copy. -->',
     ...panels.map(panel => '<p align="center">' + panel + '</p>')

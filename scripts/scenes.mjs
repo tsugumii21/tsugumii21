@@ -11,22 +11,40 @@ const moving = (key, body) => `<g class="scene-${key}">${body}</g>`
 const glow = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#scene-light)"/>`
 const disc = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`
 
+const shade = (top, bottom) => `<linearGradient id="scene-sky" x2="0" y2="1">
+  <stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>` + rect(0, 0, 340, 180, 'url(#scene-sky)')
+
+const animate = (key, time, frames) =>
+  `.scene-${key}{animation:scene-${key} ${time} infinite}
+    @keyframes scene-${key}{${frames}}`
+
 const motion = {
-  sukli: ['8s ease-in-out', '0%,100%{transform:translateY(0)}35%,55%{transform:translateY(-12px)}'],
-  'bu-gwa': ['2s linear', '0%{transform:translate(6px,-25px);opacity:0}15%,80%{opacity:.7}100%{transform:translate(-6px,26px);opacity:0}'],
-  merkadogo: ['7s linear', '0%{opacity:0}10%,85%{opacity:1}32%{transform:translate(34px,-13px)}58%{transform:translate(63px,-5px)}100%{transform:translate(88px,-27px);opacity:0}'],
-  'pieces-of-home': ['7s linear', '0%,42%{transform:translate(0,0);opacity:0}50%{opacity:1}72%,100%{transform:translate(-94px,44px);opacity:0}'],
-  saro: ['3s ease-out', '0%{transform:scale(.6);opacity:0}20%{opacity:.9}100%{transform:scale(2);opacity:0}']
+  sukli: animate('receipt', '8s ease-in-out',
+    '0%,8%{transform:translateY(52px)}22%,26%{transform:translateY(29px)}41%,43%{transform:translateY(12px)}53%,80%{transform:translateY(0);opacity:1}89%,100%{transform:translateY(-15px);opacity:0}') +
+    animate('steam', '4.5s ease-out', '0%{opacity:0;transform:translateY(6px)}25%{opacity:.8}100%{opacity:0;transform:translate(6px,-24px)}'),
+  'bu-gwa': animate('bu-gwa', '2s linear', '0%{transform:translate(6px,-25px);opacity:0}15%,80%{opacity:.7}100%{transform:translate(-6px,26px);opacity:0}'),
+  merkadogo: animate('lantern', '6s ease-in-out', '0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}') +
+    animate('warmth', '5s ease-in-out', '0%,100%{opacity:.57}50%{opacity:1}') +
+    animate('leaf', '9s ease-in-out', '0%,100%{opacity:0;transform:translate(0,0)}22%,70%{opacity:.7}90%{opacity:0;transform:translate(32px,105px) rotate(140deg)}'),
+  'pieces-of-home': animate('meteor', '18s linear', '0%{opacity:0}1%{opacity:1}5%,100%{opacity:0;transform:translate(-85px,39px)}') +
+    animate('lunar', '8s ease-in-out', '0%,100%{opacity:.6}50%{opacity:1}') +
+    animate('star', '5s ease-in-out', '0%,100%{opacity:.25}45%{opacity:1}'),
+  saro: animate('ambulance', '14s linear', '0%{transform:translateX(128px)}54%,100%{transform:translateX(-360px)}') +
+    animate('wheel', '14s linear', '54%,100%{transform:rotate(-11turn)}') +
+    animate('beacon', '2.6s ease-in-out', '0%,100%{opacity:.22}50%{opacity:.95}') +
+    animate('rain', '1.7s linear', '0%{transform:translate(5px,-22px);opacity:0}18%,75%{opacity:.65}100%{transform:translate(-5px,18px);opacity:0}')
 }
 
 function lightAndMotion(name, still) {
-  const [time, frames] = motion[name]
   const style = `<style>@media(prefers-reduced-motion:no-preference){
-    .scene-${name}{animation:scene-${name} ${time} infinite}
-    @keyframes scene-${name}{${frames}}
+    ${motion[name]}
   }</style>`
   return `<defs><radialGradient id="scene-light"><stop stop-color="#fff6bb" stop-opacity=".85"/>
     <stop offset="1" stop-color="#ff8812" stop-opacity="0"/></radialGradient></defs>${still ? '' : style}`
+}
+
+function phased(key, delay, body, opacity = 1) {
+  return `<g class="scene-${key}" opacity="${opacity}" style="animation-delay:${delay}s">${body}</g>`
 }
 
 function device(screen, x, y, width, ratio) {
@@ -52,6 +70,31 @@ function counter(day) {
     repeat(24, i => rect(i * 41 % 321, 139 + i * 17 % 40, 19, .7, '#ffc67948'))
 }
 
+function printer() {
+  const paper = path('M34 113L31 61' + 'l2 -2l2 2'.repeat(12) + 'L82 113Z', '#fff7df') +
+    rect(44, 65, 22, 3, wood, 1) + line('M37 72H74M39 96H75', '#b59a81') +
+    repeat(4, i => rect(38, 76 + 5 * i, [19, 12, 16, 21][i], 1.6, slate) + rect(66, 76 + 5 * i, 7, 1.6, wood)) +
+    repeat(15, i => rect(42 + i * 2, 100, i % 3 ? 1 : 1.6, 7, ink))
+  return rect(14, 153, 93, 7, '#351d2a88', 4) + rect(13, 100, 92, 57, ink, 9) +
+    path('M24 99H93Q99 99 101 106L104 121H14L17 106Q19 99 24 99', '#455568') +
+    rect(25, 108, 65, 7, ink, 3) + rect(27, 113, 61, 2, '#899298') +
+    `<clipPath id="slot">${rect(15, 0, 80, 112, ink)}</clipPath><g clip-path="url(#slot)">${moving('receipt', paper)}</g>` +
+    rect(16, 123, 86, 30, '#243047', 5) + rect(23, 128, 23, 4, ink, 2) +
+    repeat(4, i => rect(24, 138 + 3 * i, 20, 1, ink)) +
+    disc(89, 136, 6, ink) + disc(89, 136, 3, '#8df4c5') + glow(89, 136, 7)
+}
+
+function coffeeCup() {
+  const steam = repeat(3, i => group(269 + i * 12, 92,
+    phased('steam', -1.5 * i, path('M0 1C7 -10 -10 -10 -2 -22C-8 -10 14 -10 0 1', '#fff3d6bb'))))
+  return steam + group(251, 93, rect(-2, 59, 72, 6, '#341c2b66', 4) +
+    path('M0 0H67L58 62H7Z', '#e3b16b') + path('M9 8H49L43 62H16Z', '#ffda96') +
+    path('M4 18H64L60 49H6Z', '#bc7647') + rect(-2, 0, 71, 9, cream, 3) +
+    rect(2, -4, 63, 7, cream, 3) + rect(-2, 6, 71, 3, '#d7aa7b', 1) +
+    disc(33, 33, 14, rust) + path('M24 29H40Q40 41 32 40Q24 41 24 29', cream) +
+    line('M39 30Q47 30 42 35L38 36M24 42H41', cream, 1.5))
+}
+
 function bakery(day, screen) {
   const rack = rect(8, 42, 194, 90, wood) + rect(12, 46, 186, 82, '#63302a') +
     repeat(12, i => group(17 + i % 4 * 45, 48 + Math.floor(i / 4) * 26,
@@ -59,15 +102,10 @@ function bakery(day, screen) {
       line('M13 4L8 12M21 4L16 12M29 5L24 13', cream, 2))) +
     repeat(3, i => rect(10, 67 + i * 26, 188, 5, '#b67649')) +
     path('M17 46H55L23 127H12ZM70 46H78L46 127H38Z', '#fff9df21')
-  const receipt = moving('sukli', rect(32, 80, 40, 50, cream) +
-    repeat(6, i => rect(38, 85 + i * 6, i % 2 ? 20 : 27, 2, '#806563')))
-  const printer = rect(17, 109, 71, 46, ink, 5) + rect(20, 112, 65, 12, slate, 2) +
-    rect(29, 113, 46, 3, ink) + receipt + rect(22, 116, 61, 8, slate) + disc(75, 142, 2, amber)
+  const pendants = lamp(42, 28) + lamp(117, 23) + lamp(243, 22)
   return rect(0, 0, 340, 180, day ? '#deb377' : '#954331') +
     repeat(22, i => rect(i * 16, 0, 2, 132, '#46232548')) + rack +
-    repeat(3, i => lamp(42 + i * 122, 28)) + counter(day) + printer +
-    group(251, 93, path('M0 0H67L58 62H7Z', '#e3b16b') + rect(-2, 0, 71, 9, '#c2864b') +
-      disc(33, 32, 15, rust) + path('M24 27H42Q42 40 33 39Q24 40 24 27', cream)) +
+    pendants + counter(day) + printer() + coffeeCup() +
     device(screen, 143, 11, 71, 1280 / 583)
 }
 
@@ -78,7 +116,7 @@ function skyline(day) {
       repeat(16, j => rect(3 + j % 2 * 7, 5 + Math.floor(j / 2) * 8, 4, 4, (j + i) % 3 ? '#547299' : amber))))
 }
 
-function library(day, screen, mobile) {
+function library(day, screen) {
   const rain = repeat(2, i => `<g class="scene-bu-gwa" style="animation-delay:-${i}s">` +
     line(repeat(60, j => `M${j * 47 % 350} ${(j * 71 + i * 29) % 170 - 20}l-3 11`), '#eefaff70') + '</g>')
   const shelf = rect(234, 0, 106, 136, wood) + repeat(24, i => {
@@ -88,60 +126,118 @@ function library(day, screen, mobile) {
       rect(1, -height + 5, 9, 2, cream) + rect(-1, 0, 12, 4, '#b9744c'))
   })
   return skyline(day) + rain + rect(25, 0, 8, 136, wood) + shelf + lamp(49, 32) + counter(day) +
-    (mobile ? device(screen, 137, 11, 72, 1704 / 786) : device(screen, 68, 17, 190, 25 / 36)) +
+    device(screen, 68, 17, 190, 25 / 36) +
     group(270, 128, rect(0, 17, 64, 12, pine) + rect(3, 19, 61, 7, cream) +
       rect(4, 5, 54, 12, rust) + rect(8, 7, 50, 7, cream))
 }
 
-function stall(x, y, scale, color) {
-  return group(x, y, `<g transform="scale(${scale})">` + rect(0, 0, 76, 92, wood) +
-    rect(5, 5, 66, 64, '#ffc177') + rect(10, 14, 56, 38, '#945041') +
-    repeat(10, i => rect(i * 8 - 2, -10, 8, 25, i % 2 ? cream : color, 2)) +
-    repeat(16, i => disc(9 + i % 8 * 8, 52 + Math.floor(i / 8) * 8, 5, [rust, amber, pine][i % 3])) +
-    rect(-3, 64, 82, 6, color) + rect(4, 72, 68, 16, '#ad5f39') + '</g>')
+function stall(x, color, fruit) {
+  const curtains = repeat(5, i => group(2 + i * 22, 18,
+    path('M0 0H21V23Q10 28 0 24Z', color) + line('M0 2V22', '#fff0cc42', 2) +
+    disc(10, 14, 4, '#ffc98788') + disc(10, 14, 2, color)))
+  const crates = repeat(3, i => group(7 + i * 34, 77,
+    repeat(6, j => group(5 + j % 3 * 10, Math.floor(j / 3) * 7,
+      disc(0, 0, 5, fruit[i]) + line('M-2 -2h2', '#ffefc581', 2))) +
+    rect(-1, 8, 33, 8, '#855242') + rect(0, 8, 31, 2, '#c98953')))
+  return group(x, 34, rect(0, 17, 114, 104, '#452d35') + rect(7, 33, 100, 58, '#75403a') +
+    repeat(13, i => rect(10 + i * 8, 35, 2, 52, '#4c3038')) +
+    glow(55, 47, 46) + rect(3, 95, 108, 25, wood) +
+    repeat(12, i => rect(5 + i * 9, 97, 7, 21, '#874639')) +
+    crates + rect(-3, 92, 120, 5, '#be774b') + curtains +
+    path('M-8 18L9 0H106L122 18Z', slate) +
+    repeat(10, i => line(`M${11 + i * 10} 0l${i * 3 - 13} 17`, ink, 2)) +
+    rect(-8, 16, 130, 4, ink) + rect(-6, 19, 126, 2, '#91614b'))
+}
+
+function lantern(x, delay) {
+  return group(x, 53, phased('lantern', delay,
+    line('M0 0V10', ink, 2) + phased('warmth', delay, glow(0, 26, 31)) + rect(-10, 9, 20, 32, '#d95839', 9) +
+    rect(-7, 11, 14, 28, '#ffae54', 7) + glow(0, 24, 16) +
+    repeat(6, i => rect(-10, 15 + 4 * i, 20, 1, '#922f3444')) +
+    rect(-6, 8, 12, 4, ink) + rect(-6, 38, 12, 4, ink) + rect(-1, 42, 2, 6, rust)))
 }
 
 function market(day, screen) {
-  const canopy = path('M0 0H340L173 58H154Z', day ? '#aacac7' : slate) +
-    repeat(7, i => line(`M${i * 56} 0L164 58`, ink, 2))
-  const lanterns = repeat(8, i => group(14 + i * 44, 8 + i * 11 % 16,
-    line('M0 -28V1', ink) + rect(-7, 0, 14, 21, rust, 6) + glow(0, 10, 16) + rect(-4, 20, 8, 3, ink)))
-  const route = line('M65 165L99 152L128 160L153 138', cream, 3) +
-    moving('merkadogo', disc(65, 165, 6, rust) + disc(65, 165, 3, cream))
-  return skyline(day) + canopy + path('M116 93H238L340 180H0Z', day ? '#998982' : '#585572') +
-    stall(100, 60, .56, rust) + stall(61, 56, .82, pine) + stall(-19, 49, 1.12, rust) +
-    stall(171, 61, .6, pine) + stall(250, 49, 1.1, pine) + lanterns + route +
-    device(screen, 183, 11, 71, 1280 / 583)
+  return shade(day ? '#9cb4b1' : '#1e2948', day ? '#ffe7ab' : '#92545c') +
+    path('M0 85L60 39L147 88L258 51L340 72V150H0Z', day ? '#638488' : '#384459') +
+    rect(0, 130, 340, 50, day ? '#89756f' : '#48445b') +
+    repeat(18, i => rect(i * 43 % 330, 154 + i * 7 % 25, i % 3 ? 17 : 6, 1.4, '#ffc6874c')) +
+    stall(-11, '#903c38', [rust, amber, '#91a657']) + stall(237, pine, [amber, '#8caa62', rust]) +
+    rect(0, 0, 340, 180, day ? '#2b203420' : '#18162d49') +
+    lantern(21, 0) + lantern(86, -2.7) + lantern(254, -4) + lantern(319, -1.1) +
+    repeat(4, i => group([1, 79, 218, 290][i], 19 + i * 7,
+      phased('leaf', i * -2.3, path('M0 0Q6 -4 10 4Q5 7 0 0', i % 2 ? amber : '#b3b966')))) +
+    device(screen, 132, 6.5, 76, 1280 / 583)
+}
+
+function moon() {
+  return group(310, 32, moving('lunar', glow(0, 0, 49)) + disc(0, 0, 22, '#e8b779') + disc(-2, -2, 20, '#ffedbf') +
+    [[-10, -10, 6], [-15, 1, 3], [8, 11, 6], [-4, 6, 2], [11, -9, 3], [0, -15, 1.5]]
+      .map(([x, y, r]) => disc(x, y + 1, r, '#fffadc') + disc(x, y, r, '#e6be89')).join(''))
+}
+
+function nightSky(day) {
+  const stars = repeat(96, i => i % 8 ? disc(i * 97 % 340, i * 83 % 131, .7, '#ffefc5a8') :
+    group(i * 97 % 340, i * 83 % 131, phased('star', -i * .37,
+      path('M0 -4L1 -1L3 0L1 1L0 4L-1 1L-3 0L-1 -1Z', cream))))
+  const meteors = [[108, 5, 2, 0, 1], [352, 54, 5.5, -10, .87], [226, 1, 9, 11, 1.16], [76, 22, 14, -14, .75]]
+    .map(([x, y, delay, angle, scale]) => group(x, y,
+      `<g transform="rotate(${angle}) scale(${scale})">` + phased('meteor', delay,
+      path('M0 0L47 -21L1 2Z', cream) + disc(0, 1, 1.6, cream) + glow(0, 1, 7), 0) + '</g>')).join('')
+  return shade(day ? '#36466f' : '#0d1836', day ? '#de967f' : '#705789') + stars + meteors + moon()
 }
 
 function observatory(day, screen) {
-  const sky = rect(0, 0, 340, 180, day ? '#42577c' : '#101831') +
-    repeat(105, i => disc(i * 97 % 340, i * 83 % 131, i % 5 ? .7 : 1.35, cream)) +
-    moving('pieces-of-home', path('M125 6L93 25L95 22Z', cream)) +
-    disc(301, 40, 25, '#d88254') + path('M290 18Q322 40 290 62Q328 71 326 40Q323 11 290 18', '#9b4e4e') +
-    line('M261 58Q311 49 336 20', cream, 2)
   const scope = line('M41 110L15 167M41 110L65 167M41 110V161', ink, 5) +
+    line('M41 110L22 151M41 110L59 151M41 110V157', '#657385', 2) +
     group(41, 106, '<g transform="rotate(-34)">' + rect(-38, -5, 48, 10, ink) +
-      rect(-21, -10, 55, 20, '#adc7cc') + rect(23, -12, 9, 24, ink) + '</g>') + disc(41, 110, 7, rust)
-  return sky + path('M0 112L29 95L85 123L294 107L340 77V180H0Z', slate) + counter(day) +
-    scope + device(screen, 87, 27, 205, 17 / 28)
+      rect(-21, -10, 55, 20, '#adc7cc', 2) + rect(-21, -8, 48, 4, '#eff7e8') +
+      rect(-18, -11, 5, 22, slate) + rect(-6, -16, 17, 6, ink) +
+      rect(23, -12, 9, 24, ink) + rect(30, -11, 3, 22, amber) + '</g>') +
+    disc(41, 110, 7, rust) + disc(41, 110, 3, amber)
+  return nightSky(day) + path('M0 112L29 95L85 123L294 107L340 77V180H0Z', slate) +
+    path('M0 116L24 110L83 130L283 116L340 105V140H0Z', ink) +
+    counter(day) + scope + device(screen, 74, 31, 205, 17 / 28)
 }
 
-function city(day, screen, mobile) {
-  const pin = (x, y) => group(x, y, moving('saro', disc(0, 0, 10, '#ff7c555c')) +
-    path('M-7 4L0 15L7 4Z', rust) + disc(0, 0, 8, rust) + disc(0, 0, 4, cream))
-  const hall = group(240, 77, path('M0 0L45 -29L90 0Z', '#e58e55') + rect(1, 0, 88, 5, cream) +
-    rect(7, 5, 76, 49, wood) + repeat(5, i => rect(11 + 15 * i, 5, 9, 47, cream)) +
-    rect(4, 52, 82, 4, amber) + rect(0, 56, 90, 5, cream))
-  return skyline(day) + rect(0, 131, 340, 49, slate) + hall +
-    repeat(8, i => rect(235 + i * 14, 150, 6, 22, '#bdc8be')) +
-    pin(20, 39) + pin(282, 27) + pin(322, 51) +
-    (mobile ? device(screen, 119, 11, 72, 844 / 390) : device(screen, 39, 24, 193, 344 / 570))
+function ambulance() {
+  const red = '#ed5949', blue = '#6babff'
+  const tire = x => group(x, 39, disc(0, 0, 7, ink) + disc(0, 0, 4, '#adbace') +
+    moving('wheel', line('M0 -4V4M-4 0H4', slate, 1.5)) + disc(0, 0, 1.5, ink))
+  const lights = [red, blue].map((color, i) => group(31 + 10 * i, 0,
+    rect(0, -4, 10, 5, color, 1) + phased('beacon', -i * 1.3, disc(5, -2, 11, color + '52') +
+      glow(5, -2, 7) + repeat(6, j => rect(-j * 3, 49 + j * 3, 12 - j, 2, color + 'c2'))))).join('')
+  return group(245, 97, moving('ambulance',
+    rect(2, 41, 84, 5, '#10162a99', 3) + path('M0 36V22L10 18L20 5H30V0H82Q87 0 87 5V37Z', '#ffefdb') +
+    path('M14 19L22 8H32V19ZM36 8H47V19H36Z', slate) + path('M23 8H27L20 19H16Z', '#89aece') +
+    rect(0, 25, 87, 6, red) + rect(-1, 35, 89, 4, '#8e9daf', 1) + rect(53, 4, 28, 27, '#ffefdb') +
+    path('M63 7H70V14H77V21H70V28H63V21H56V14H63Z', red) + rect(0, 26, 6, 5, cream) +
+    path('M0 26L-36 48H0Z', '#ffe9a348') + glow(1, 28, 18) + lights + tire(17) + tire(70)))
+}
+
+function legazpi(day) {
+  const buildings = repeat(19, i => group(i * 19, 79 + i * 17 % 18,
+    rect(0, 0, 20, 44, i % 2 ? slate : '#3c4157') + rect(-1, 0, 22, 3, ink) +
+    repeat(6, j => rect(3 + j % 2 * 9, 6 + Math.floor(j / 2) * 8, 5, 4, (i + j) % 3 ? '#657389' : amber))))
+  const mayon = path('M175 86Q242 69 274 21H281Q315 66 367 77V96H175Z', day ? '#536581' : '#383b65') +
+    path('M274 21L259 58L276 33L265 71L300 76L281 21Z', '#31416078') +
+    path('M274 21Q256 18 264 15Q247 6 216 10Q254 4 277 13Q288 15 281 21Z', '#f1e2c478')
+  return shade(day ? '#7799b7' : '#1a3457', day ? '#ffda98' : '#ec9974') + mayon + buildings +
+    rect(0, 120, 340, 60, day ? '#54647c' : '#232e48') +
+    repeat(56, i => rect(i * 57 % 338, 126 + i * 17 % 52, 5 + i % 14, 1.6, i % 4 ? '#a6cfed35' : '#ffb36b79')) +
+    repeat(6, i => rect(3 + i * 62, 153, 41, 3, '#eddec097'))
+}
+
+function city(day, screen) {
+  const rain = repeat(2, i => phased('rain', -.8 * i,
+    line(repeat(49, j => `M${j * 47 % 350} ${(j * 71 + i * 29) % 190 - 10}l-3 12`), '#d3eaff69')))
+  return legazpi(day) + ambulance() + rain +
+    device(screen, 39, 24, 193, 344 / 570)
 }
 
 const scenes = { sukli: bakery, 'bu-gwa': library, merkadogo: market, 'pieces-of-home': observatory, saro: city }
 
 /** Render a single project into a clipped 340 × 180 SVG viewport. */
-export function illustration({ name, theme, still, screen, mobile }) {
-  return lightAndMotion(name, still) + scenes[name](theme === 'morning', screen, mobile)
+export function illustration({ name, theme, still, screen }) {
+  return lightAndMotion(name, still) + scenes[name](theme === 'morning', screen)
 }
