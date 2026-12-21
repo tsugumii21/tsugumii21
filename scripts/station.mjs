@@ -151,14 +151,15 @@ export function crossing({ theme, still, email, availability, c, mobile, wrap, l
     `<g transform="translate(39 99) scale(.88)">${ide}</g>`
   const uiFont = 'font-family="Trebuchet MS, Verdana, sans-serif"'
   const addressFont = 'font-family="Consolas, Menlo, monospace"'
-  const buttonY = mobile ? 76 : 58
+  const buttonY = mobile ? 65 : 53
+  const portfolioY = buttonY + 48
   const copy = type(0, 0, invitation, mobile ? 24 : 28, c.ink, 'font-family="Newsreader,serif" font-weight="500"') +
     wrap(availability, mobile ? 42 : 50).map((row, i) => type(0, 33+i*21, row, 15, c.text, uiFont)).join('') +
     `<rect x="0.5" y="${buttonY}" width="${mobile ? 242 : 224}" height="42" rx="7" fill="none" stroke="${c.teal}"/>` +
     type(14, buttonY+26, email + ' ↗', 15, c.accent, addressFont) +
-    `<rect x="${mobile ? 266 : 237}" y="${buttonY}" width="${mobile ? 72 : 104}" height="42" rx="7" fill="none" stroke="${c.teal}"/>` +
-    type(mobile ? 273 : 250, buttonY+26, 'Portfolio ↗', mobile ? 13 : 15, c.accent, uiFont)
+    `<rect x="0.5" y="${portfolioY}" width="104" height="42" rx="7" fill="none" stroke="${c.teal}"/>` +
+    type(14, portfolioY+26, 'Portfolio ↗', mobile ? 13 : 15, c.accent, uiFont)
   return [motion(still, css + typing) +
     `<svg x="${mobile ? 12 : 0}" y="${mobile ? 12 : 0}" width="336" height="232" viewBox="0 0 336 232" overflow="hidden">${scene}</svg>
-     <g font-family="Arial,sans-serif">${group(mobile ? 16 : 359, mobile ? 273 : 83, copy)}</g>`, mobile ? 405 : 232]
+     <g font-family="Arial,sans-serif">${group(mobile ? 16 : 359, mobile ? 273 : 83, copy)}</g>`, mobile ? 442 : 240]
 }

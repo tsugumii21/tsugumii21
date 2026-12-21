@@ -67,6 +67,8 @@ test('both generated pages resolve every asset and expose the same accessible co
     assert.doesNotMatch(page, /<details>|calendar|Turn motion off/i)
     assert.match(page, /portfolio\.svg[\s\S]+sukli\.svg[\s\S]+station\.svg[\s\S]+languages\.svg[\s\S]+shelf\.svg[\s\S]+closing-email\.svg[\s\S]+closing-portfolio\.svg/)
     assert.doesNotMatch(page, /OpenAI|pond\.svg/)
+    const footerImages = [...page.matchAll(/<img src="[^"]*closing-(?:email|portfolio)\.svg" width="([^"]+)"/g)]
+    assert.deepEqual(footerImages.map(match => match[1]), ['760', '760'])
     assert.match(page, /ChatGPT/)
     for (const [, path] of page.matchAll(/(?:src|srcset)="([^"]+)"/g)) {
       const image = readFileSync(new URL('../' + path, import.meta.url), 'utf8')
