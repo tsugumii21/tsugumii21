@@ -168,10 +168,10 @@ function connect({ mobile, c }) {
 const sections = [
   ['hero', 'Allen P. Del Valle · Full-stack web and mobile developer · AI enthusiast.', links.Portfolio, ({ draw }) => ['<svg width="760" height="320" overflow="hidden">' + draw('hero', -22) + '</svg>', 320]],
   ['about', 'About me. ' + bio.join(' '), '', about],
-  ['connect', 'Connect with me', '', connect],
-  ...projects.map((p, i) => [p.name, [p.title, p.summary, p.detail, p.full, p.label].join(' '), p.url, ctx => project(ctx, p, i)]),
   ['wall', awards.map(a => a.project + ' — ' + a.event + ' — ' + a.caption.join(' · ') + '. ' + a.lines.join(' ') + (a.honors ? ' ' + a.honors : '')).join('. '), '', honors],
   ['build', 'What I can build. ' + capabilities.flat().join(' · '), '', buildList],
+  ['connect', 'Connect with me', '', connect],
+  ...projects.map((p, i) => [p.name, [p.title, p.summary, p.detail, p.full, p.label].join(' '), p.url, ctx => project(ctx, p, i)]),
   ['station', 'GitHub activity. ' + totals, links.GitHub, ctx => activity({ ...ctx, stats })],
   ['languages', 'Programming languages. ' + languages, links.GitHub, ctx => languageMenu({ ...ctx, stats })],
   ['shelf', 'Tech stack & tools. ' + skills.flat().join(' · '), '', menu],
